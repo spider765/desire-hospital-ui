@@ -65,7 +65,7 @@
         rgba(16, 59, 36, 0.94) 55%,
         rgba(13, 49, 30, 0.88) 100%
       ),
-      url('/Users/desto/Downloads/desire-hospital-ui-main/public/images/hospital_building.jpg');
+      url('../../../public/images/hospital_building.jpg'); 
     background-size: cover;
     background-position: center;
     color: var(--white);
