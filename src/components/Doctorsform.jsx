@@ -13,7 +13,7 @@ export default function Doctors() {
 
     // Fetch doctors
     useEffect(() => {
-        fetch("https://desire-specialist-hospital.onrender.com/doctors")
+        fetch("http://127.0.0.1:3001/doctors")
             .then((res) => res.json())
             .then((data) => {
                 setDoctors(data.doctors || []);

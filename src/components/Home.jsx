@@ -5,7 +5,7 @@ import hospitalImg from '../images/hospital_building.jpg';
 import aboutImg from '../images/about.jpg';
 import hospitalLogo from '../images/hospital7.png';
 
-const API_BASE_URL = 'https://desire-specialist-hospital.onrender.com';
+const API_BASE_URL = "http://127.0.0.1:3001";
 
 export default function Home() {
     const [services, setServices] = useState([]);
@@ -71,47 +71,94 @@ export default function Home() {
 
             {/* ── Hero ── */}
             <section className="hero-section">
-                <div className="hero-section__inner">
-                    <div className="hero-section__text">
-                        <span className="hero-section__badge">Specialist Care · Ibadan, Nigeria</span>
-                        <h1 className="hero-section__title">
-                            Welcome to <span className="hero-section__accent">DÉSÍRE</span><br />Specialist Hospital
-                        </h1>
-                        <p className="hero-section__sub">
-                            At DÉSÍRE Specialist Hospital, we believe quality healthcare begins with compassion,
-                            expertise, and trust — delivering exceptional care in orthopedics, trauma, internal
-                            medicine, and more.
-                        </p>
-                        <p className="hero-section__tagline">
-                            Your care. Our commitment. <strong>Always.</strong>
-                        </p>
-                        <div className="hero-section__actions">
-                            <a href="/book" className="buttonapp">Book Appointment</a>
-                            <a href="/contact" className="buttoncon">Contact Us</a>
-                        </div>
-                    </div>
-                    <div className="hero-section__image-wrap">
-                        <img src={hospitalImg} alt="DÉSÍRE Specialist Hospital building" />
-                    </div>
-                </div>
-            </section>
+      {/* Decorative background layers */}
+      <div className="hero-overlay"></div>
+      <div className="hero-blob hero-blob--one"></div>
+      <div className="hero-blob hero-blob--two"></div>
+      <div className="hero-blob hero-blob--three"></div>
+      <div className="hero-ring hero-ring--one"></div>
+      <div className="hero-ring hero-ring--two"></div>
+ 
+      <div className="hero-section__inner">
+        {/* CENTERED CONTENT */}
+        <div className="hero-section__text">
+          <h1 className="hero-section__title">
+            Your Health.
+            <br />
+            Our <span className="hero-section__accent">Priority.</span>
+          </h1>
+ 
+          <p className="hero-section__sub">
+            Welcome to DÉSÍRE Specialist Hospital, where expert medical
+            professionals, advanced healthcare, and genuine compassion
+            come together to give you the care you deserve.
+          </p>
+ 
+          <p className="hero-section__tagline">
+            Specialised care in orthopedics, trauma, internal medicine,
+            and comprehensive healthcare.
+          </p>
+ 
+          <div className="hero-section__actions">
+            <a href="/book" className="buttonapp">
+              Book an Appointment
+              <span>↗</span>
+            </a>
+ 
+            <a href="/contact" className="buttoncon">
+              Contact Us
+            </a>
+          </div>
+ 
+          <div className="hero-trust">
+            <div className="hero-trust__item">
+              <span className="trust-icon">✚</span>
+              <div>
+                <strong>Expert Care</strong>
+                <small>Professional medical team</small>
+              </div>
+            </div>
+ 
+            <div className="hero-trust__divider"></div>
+ 
+            <div className="hero-trust__item">
+              <span className="trust-icon">♡</span>
+              <div>
+                <strong>Patient First</strong>
+                <small>Care with compassion</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+      {/* Animated liquid waves */}
+      <div className="waves">
+        <svg
+          className="waves__svg"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 24 150 28"
+          preserveAspectRatio="none"
+          shapeRendering="auto"
+        >
+          <defs>
+            <path
+              id="wave-path"
+              d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z"
+            />
+          </defs>
+          <g className="waves__parallax">
+            <use href="#wave-path" x="48" y="0" />
+            <use href="#wave-path" x="48" y="3" />
+            <use href="#wave-path" x="48" y="5" />
+            <use href="#wave-path" x="48" y="7" />
+          </g>
+        </svg>
+      </div>
+    </section>
 
-            {/* ── Stats ── */}
-            <section className="stats-section">
-                <div className="stats-section__grid">
-                    {[
-                        { value: '10+', label: 'Years of Care' },
-                        { value: '20+', label: 'Specialist Doctors' },
-                        { value: '5,000+', label: 'Patients Served' },
-                        { value: '24/7', label: 'Emergency Support' },
-                    ].map((s, i) => (
-                        <div className="stat-item" key={i}>
-                            <span className="stat-item__value">{s.value}</span>
-                            <span className="stat-item__label">{s.label}</span>
-                        </div>
-                    ))}
-                </div>
-            </section>
+
+       
 
             {/* ── About ── */}
             <section className="about-section">
@@ -139,7 +186,7 @@ export default function Home() {
             {/* ── Services ── */}
             <section className="mb-5 services-container">
                 <div className="container text-center">
-                    <span className="section-eyebrow">What we offer</span>
+                   
                     <h2 className="section-heading" style={{ fontSize: '1.75rem', color: '#2E7D32' }}>
                         Our Services
                     </h2>
@@ -186,7 +233,7 @@ export default function Home() {
             {/* ── Doctors ── */}
             <section className="py-5 doctors-section" style={{ backgroundColor: '#F9F9F9' }}>
                 <div className="container">
-                    <span className="section-eyebrow">Meet the team</span>
+                    
                     <h2 className="mb-4 fw-semibold section-heading" style={{ fontSize: '1.5rem', color: '#2E7D32' }}>
                         Our Doctors
                     </h2>

@@ -24,7 +24,7 @@ function ServiceForm({ onServiceCreated }) {
             if (logo) formData.append("logo", logo);
             if (image) formData.append("image", image);
 
-            const res = await fetch("https://desire-specialist-hospital.onrender.com/services", {
+            const res = await fetch("http://127.0.0.1:3001/services", {
                 method: "POST",
                 body: formData
             });
