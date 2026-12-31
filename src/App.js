@@ -1,5 +1,4 @@
 import './App.css';
-import { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
 import Header from "./essentials/Header";
@@ -12,14 +11,6 @@ import Book from "./components/Book_appointment";
 import About from "./components/About";
 import Servicesform from "./components/Servicesform";
 import Doctorsform from "./components/Doctorsform";
-
-
-
-// PASTE THIS NEW VERSION:
-function PrivateRoute({ children }) {
-    // This removes the broken fetch call that's causing the 404
-    return children;
-}
 
 function App() {
     return (
@@ -37,8 +28,7 @@ function App() {
                     <Route path="/about" element={<About />} />
                     <Route path="/servicesform" element={<Servicesform />} />
                     <Route path="/doctorsform" element={<Doctorsform />} />
-
-  
+                </Routes>
             </div>
             <Footer />
         </Router>
