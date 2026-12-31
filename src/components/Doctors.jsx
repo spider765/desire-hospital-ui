@@ -342,7 +342,7 @@ fetchDoctors();
 
 // Auto-scroll loop (pauses on hover or drag)
 useEffect(() => {
-if (doctors.length > 1) {
+if (doctors.length > 1 && activeDoctor === null) {
 const interval = setInterval(() => {
 const el = scrollRef.current;
 
@@ -357,7 +357,7 @@ const el = scrollRef.current;
   return () => clearInterval(interval);
 }
 
-}, [doctors]);
+}, [doctors, activeDoctor]);
 
 // Mouse drag scroll
 const handleMouseDown = (e) => {
@@ -424,7 +424,8 @@ const active = activeDoctor !== null
 : null;
 
 return (
-{css}
+<section className="dsd">
+  <style>{css}</style>
 
   <div className="dsd__glow"></div>
   <div className="dsd__container">
@@ -487,7 +488,7 @@ return (
         >
           {doctors.map((doctor, index) => (
             <div
-              key={doctor.id || index}
+              key={doctor.id ?? index}
               role="button"
               tabIndex={0}
               className={`dsd__card ${
@@ -533,7 +534,7 @@ return (
           ))}
         </div>
         {active && (
-          <div className="dsd__detail" key={active.id}>
+          <div className="dsd__detail" key={active.id ?? activeDoctor}>
             <button
               className="dsd__close"
               onClick={() => setActiveDoctor(null)}
