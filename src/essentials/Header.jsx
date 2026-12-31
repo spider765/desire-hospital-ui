@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './header.css';
+import API from '../Services/api'; // adjust the path if needed
 
 export default function Header() {
 const location = useLocation();
@@ -8,11 +9,14 @@ const [isAdmin, setIsAdmin] = useState(false);
 const [menuOpen, setMenuOpen] = useState(false);
 
 useEffect(() => {
-    fetch("https://desire-specialist-hospital.onrender.com/admin/me", {
+    fetch(`${API.admin}/me`, {
         credentials: "include"
     })
-        .then(res => res.json())
-        .then(data => setIsAdmin(data.logged_in))
+        .then(res => {
+            if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+            return res.json();
+        })
+        .then(data => setIsAdmin(Boolean(data.logged_in)))
         .catch(err => console.error("Failed to check admin status", err));
 }, []);
 useEffect(() => {

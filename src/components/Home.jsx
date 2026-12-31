@@ -6,7 +6,7 @@ import aboutImg from '../images/about.jpg';
 import hospitalLogo from '../images/hospital7.png';
 import API from "../Services/api";
 
-const API_BASE_URL = "http://127.0.0.1:3001";
+
 
 export default function Home() {
     const [services, setServices] = useState([]);
