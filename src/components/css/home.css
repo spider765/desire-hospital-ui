@@ -52,26 +52,29 @@
   /* HERO SECTION */
   
   .hero-section {
-    position: relative;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background:
-      linear-gradient(
-        160deg,
-        rgba(8, 42, 25, 0.97) 0%,
-        rgba(16, 59, 36, 0.94) 55%,
-        rgba(13, 49, 30, 0.88) 100%
-      ),
-      url('../../../public/images/hospital_building.jpg'); 
-    background-size: cover;
-    background-position: center;
-    color: var(--white);
-    padding: 120px 7% 220px;
-    isolation: isolate;
-  }
+position: relative;
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+
+background:
+  linear-gradient(
+    160deg,
+    rgba(8, 42, 25, 0.85) 0%,
+    rgba(16, 59, 36, 0.80) 55%,
+    rgba(13, 49, 30, 0.75) 100%
+  ),
+  url("/images/hospital_building.jpg");
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+color: var(--white);
+padding: 120px 7% 220px;
+isolation: isolate;
+
+}
   
   .hero-overlay {
     position: absolute;
