@@ -66,7 +66,7 @@ background:
     rgba(16, 59, 36, 0.80) 55%,
     rgba(13, 49, 30, 0.75) 100%
   ),
-  url("/images/hospital_building.jpg");
+  url("../../images/hospital_building.jpg");
 background-size: cover;
 background-position: center;
 background-repeat: no-repeat;
