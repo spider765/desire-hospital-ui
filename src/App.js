@@ -13,9 +13,7 @@ import About from "./components/About";
 import Servicesform from "./components/Servicesform";
 import Doctorsform from "./components/Doctorsform";
 
-// Admin components
-import AdminLogin from "./pages/adminlogin";
-import AdminPanel from "./pages/AdminDashboard";
+
 
 // PASTE THIS NEW VERSION:
 function PrivateRoute({ children }) {
@@ -40,17 +38,7 @@ function App() {
                     <Route path="/servicesform" element={<Servicesform />} />
                     <Route path="/doctorsform" element={<Doctorsform />} />
 
-                    {/* Admin routes */}
-                    <Route path="/admin-login" element={<AdminLogin />} />
-                    <Route
-                        path="/Destinysec190"
-                        element={
-                            <PrivateRoute>
-                                <AdminPanel />
-                            </PrivateRoute>
-                        }
-                    />
-                </Routes>
+  
             </div>
             <Footer />
         </Router>
