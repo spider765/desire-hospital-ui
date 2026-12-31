@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import API from "../config/api";
+import API from "../services/api'";
+
 function ServiceForm({ onServiceCreated }) {
     const [name, setName] = useState("");
     const [title, setTitle] = useState("");

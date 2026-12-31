@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import API from "../config/api";
+import API from "../services/api'";
 export default function Doctors() {
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);

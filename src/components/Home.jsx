@@ -4,7 +4,7 @@ import './css/home.css';
 import hospitalImg from '../images/hospital_building.jpg';
 import aboutImg from '../images/about.jpg';
 import hospitalLogo from '../images/hospital7.png';
-import API from "../config/api";
+import API from "../services/api'";
 
 const API_BASE_URL = "http://127.0.0.1:3001";
 

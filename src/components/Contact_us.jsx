@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import emailjs from "emailjs-com";
-import API from "../config/api";
+import API from "../services/api'";
 const css = `
 .dsc {
   font-family: "Segoe UI", sans-serif;

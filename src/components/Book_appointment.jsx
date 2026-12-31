@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import emailjs from "emailjs-com";
-import API from "../config/api";
+import API from "../services/api'";
 
 const css = `
 .dsf {
