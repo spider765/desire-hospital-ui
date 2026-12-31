@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-
+import API from "../config/api"; 
 const css = `
 .dsv {
   position: relative;
@@ -322,18 +322,21 @@ export default function Services() {
   const dragMoved = useRef(false);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:3001/services")
-      .then((res) => res.json())
-      .then((data) => {
-        setServices(data.services || []);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching services:", err);
-        setError("Failed to load services.");
-        setLoading(false);
-      });
-  }, []);
+  fetch(API.services)
+    .then((res) => {
+      if (!res.ok) throw new Error("Failed to fetch services");
+      return res.json();
+    })
+    .then((data) => {
+      setServices(data.services || []);
+      setLoading(false);
+    })
+    .catch((err) => {
+      console.error("Error fetching services:", err);
+      setError("Failed to load services.");
+      setLoading(false);
+    });
+}, []);
 
   // auto-scroll (pauses on hover or drag)
   useEffect(() => {

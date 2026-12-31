@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import emailjs from "emailjs-com";
+import API from "../config/api";
 
 const css = `
 .dsf {
@@ -224,18 +225,47 @@ export default function AppointmentForm() {
   const [doctors, setDoctors] = useState([]);
   const [formData, setFormData] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
-  const [status, setStatus] = useState(null); // { type: "ok" | "err", message }
+  const [status, setStatus] = useState(null);
 
-  // today's date, so past dates can't be picked
-  const today = new Date().toISOString().split("T")[0];
+  // Today's date
+  const today = new Date();
+  const localToday = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
 
+  // 1. Fetch doctors from Rails API
   useEffect(() => {
-    fetch("http://127.0.0.1:3001/doctors")
-      .then((res) => res.json())
-      .then((data) => setDoctors(data.doctors || []))
-      .catch((err) => console.error("Error fetching doctors:", err));
+    const fetchDoctors = async () => {
+      try {
+        const response = await fetch(API.doctors);
+
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const doctorsData = Array.isArray(data)
+          ? data
+          : data.doctors || data.data || [];
+
+        setDoctors(doctorsData);
+
+      } catch (error) {
+        console.error("Error fetching doctors:", error);
+        setStatus({
+          type: "err",
+          message: "Unable to load doctors. Please refresh the page.",
+        });
+      }
+    };
+
+    fetchDoctors();
   }, []);
 
+  // 2. Handle form changes
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -243,28 +273,47 @@ export default function AppointmentForm() {
     });
   };
 
-  const handleSubmit = (e) => {
+  // 3. Submit appointment
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     setSubmitting(true);
     setStatus(null);
 
-    // 1️⃣ Send to Rails backend first
-    fetch("http://127.0.0.1:3001/appointments", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ appointment: formData }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Backend error: ${res.status}`);
-        return res.json();
-      })
-      .then(() => {
-        // 2️⃣ Send EmailJS after backend save succeeds
-        const selectedDoctor =
-          doctors.find((doc) => doc.id.toString() === formData.doctor_id)
-            ?.name || "Unknown";
+    try {
+      // Save appointment to Rails backend
+      const backendRes = await fetch(API.appointments, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          appointment: formData,
+        }),
+      });
 
-        return emailjs.send(
+      if (!backendRes.ok) {
+        const errorData = await backendRes.json().catch(() => ({}));
+
+        throw new Error(
+          errorData.error || "Failed to book appointment"
+        );
+      }
+
+      const backendData = await backendRes.json();
+
+      console.log("Appointment saved:", backendData);
+
+      // Find selected doctor
+      const selectedDoctor = doctors.find(
+        (doc) => doc.id.toString() === formData.doctor_id
+      );
+
+      const doctorName = selectedDoctor?.name || "Unknown";
+
+      // Send appointment notification through EmailJS
+      try {
+        await emailjs.send(
           "service_j5p3tlq",
           "template_ffthkrd",
           {
@@ -273,38 +322,58 @@ export default function AppointmentForm() {
             phone: formData.phone,
             appointment_date: formData.appointment_date,
             appointment_time: formData.appointment_time,
-            doctor: selectedDoctor,
+            doctor: doctorName,
             notes: formData.notes,
           },
           "ed3AitMYT32tPJrHC"
         );
-      })
-      .then(() => {
-        setStatus({ type: "ok", message: "Appointment booked & email sent!" });
-        setFormData(emptyForm);
-      })
-      .catch((err) => {
-        console.error("Error:", err);
+
         setStatus({
-          type: "err",
-          message: "Something went wrong. Please try again.",
+          type: "ok",
+          message: "Appointment booked successfully! Confirmation email sent.",
         });
-      })
-      .finally(() => setSubmitting(false));
+
+      } catch (emailError) {
+        console.error("EmailJS error:", emailError);
+
+        setStatus({
+          type: "ok",
+          message: "Appointment booked successfully, but the notification email could not be sent.",
+        });
+      }
+
+      // Reset form
+      setFormData(emptyForm);
+
+    } catch (error) {
+      console.error("Appointment booking error:", error);
+
+      setStatus({
+        type: "err",
+        message: error.message || "Something went wrong. Please try again.",
+      });
+
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <section className="dsf" id="book">
       <style>{css}</style>
+
       <div className="dsf__glow"></div>
 
       <div className="dsf__card">
+
         {/* SIDE PANEL */}
         <div className="dsf__side">
           <div className="dsf__plus">✚</div>
+
           <h2>
             Book an <span>Appointment</span>
           </h2>
+
           <p>
             Fill in your details, choose a doctor and pick a date and time
             that works for you.
@@ -313,8 +382,12 @@ export default function AppointmentForm() {
 
         {/* FORM */}
         <form className="dsf__form" onSubmit={handleSubmit}>
+
           <div className="dsf__field">
-            <label className="dsf__label" htmlFor="dsf-name">Full name</label>
+            <label className="dsf__label" htmlFor="dsf-name">
+              Full name
+            </label>
+
             <input
               id="dsf-name"
               className="dsf__input"
@@ -328,7 +401,10 @@ export default function AppointmentForm() {
           </div>
 
           <div className="dsf__field">
-            <label className="dsf__label" htmlFor="dsf-email">Email</label>
+            <label className="dsf__label" htmlFor="dsf-email">
+              Email
+            </label>
+
             <input
               id="dsf-email"
               className="dsf__input"
@@ -342,7 +418,10 @@ export default function AppointmentForm() {
           </div>
 
           <div className="dsf__field dsf__field--full">
-            <label className="dsf__label" htmlFor="dsf-phone">Phone number</label>
+            <label className="dsf__label" htmlFor="dsf-phone">
+              Phone number
+            </label>
+
             <input
               id="dsf-phone"
               className="dsf__input"
@@ -356,13 +435,16 @@ export default function AppointmentForm() {
           </div>
 
           <div className="dsf__field">
-            <label className="dsf__label" htmlFor="dsf-date">Date</label>
+            <label className="dsf__label" htmlFor="dsf-date">
+              Date
+            </label>
+
             <input
               id="dsf-date"
               className="dsf__input"
               type="date"
               name="appointment_date"
-              min={today}
+              min={localToday}
               value={formData.appointment_date}
               onChange={handleChange}
               required
@@ -370,7 +452,10 @@ export default function AppointmentForm() {
           </div>
 
           <div className="dsf__field">
-            <label className="dsf__label" htmlFor="dsf-time">Time</label>
+            <label className="dsf__label" htmlFor="dsf-time">
+              Time
+            </label>
+
             <input
               id="dsf-time"
               className="dsf__input"
@@ -383,7 +468,10 @@ export default function AppointmentForm() {
           </div>
 
           <div className="dsf__field dsf__field--full">
-            <label className="dsf__label" htmlFor="dsf-doctor">Doctor</label>
+            <label className="dsf__label" htmlFor="dsf-doctor">
+              Doctor
+            </label>
+
             <select
               id="dsf-doctor"
               className="dsf__input"
@@ -393,6 +481,7 @@ export default function AppointmentForm() {
               required
             >
               <option value="">Select a Doctor</option>
+
               {doctors.map((doctor) => (
                 <option key={doctor.id} value={doctor.id}>
                   {doctor.name} — {doctor.specialty}
@@ -402,7 +491,10 @@ export default function AppointmentForm() {
           </div>
 
           <div className="dsf__field dsf__field--full">
-            <label className="dsf__label" htmlFor="dsf-notes">Additional notes</label>
+            <label className="dsf__label" htmlFor="dsf-notes">
+              Additional notes
+            </label>
+
             <textarea
               id="dsf-notes"
               className="dsf__input"
@@ -416,26 +508,38 @@ export default function AppointmentForm() {
           {status && (
             <div
               className={`dsf__status ${
-                status.type === "ok" ? "dsf__status--ok" : "dsf__status--err"
+                status.type === "ok"
+                  ? "dsf__status--ok"
+                  : "dsf__status--err"
               }`}
               role="status"
             >
-              <span>{status.type === "ok" ? "✅" : "❌"}</span>
+              <span>
+                {status.type === "ok" ? "✅" : "❌"}
+              </span>
+
               {status.message}
             </div>
           )}
 
-          <button type="submit" className="dsf__btn" disabled={submitting}>
+          <button
+            type="submit"
+            className="dsf__btn"
+            disabled={submitting}
+          >
             {submitting ? (
               <>
-                <span className="dsf__spin"></span> Booking...
+                <span className="dsf__spin"></span>
+                Booking...
               </>
             ) : (
               <>
-                Book Appointment <span className="dsf__btn-arrow">→</span>
+                Book Appointment
+                <span className="dsf__btn-arrow">→</span>
               </>
             )}
           </button>
+
         </form>
       </div>
     </section>

@@ -4,6 +4,7 @@ import './css/home.css';
 import hospitalImg from '../images/hospital_building.jpg';
 import aboutImg from '../images/about.jpg';
 import hospitalLogo from '../images/hospital7.png';
+import API from "../config/api";
 
 const API_BASE_URL = "http://127.0.0.1:3001";
 
@@ -13,27 +14,43 @@ export default function Home() {
     const [loading, setLoading] = useState({ services: true, doctors: true });
     const [error, setError] = useState({ services: null, doctors: null });
 
-    useEffect(() => {
-        axios.get(`${API_BASE_URL}/services`)
-            .then(res => {
-                setServices(Array.isArray(res.data?.services) ? res.data.services : []);
-                setLoading(prev => ({ ...prev, services: false }));
-            })
-            .catch(() => {
-                setError(prev => ({ ...prev, services: 'Service information currently unavailable' }));
-                setLoading(prev => ({ ...prev, services: false }));
-            });
+   useEffect(() => {
+    axios.get(API.services)
+        .then(res => {
+            setServices(
+                Array.isArray(res.data?.services)
+                    ? res.data.services
+                    : []
+            );
+            setLoading(prev => ({ ...prev, services: false }));
+        })
+        .catch(err => {
+            console.error("Services error:", err);
+            setError(prev => ({
+                ...prev,
+                services: 'Service information currently unavailable'
+            }));
+            setLoading(prev => ({ ...prev, services: false }));
+        });
 
-        axios.get(`${API_BASE_URL}/doctors`)
-            .then(res => {
-                setDoctors(Array.isArray(res.data?.doctors) ? res.data.doctors : []);
-                setLoading(prev => ({ ...prev, doctors: false }));
-            })
-            .catch(() => {
-                setError(prev => ({ ...prev, doctors: 'Doctor information currently unavailable' }));
-                setLoading(prev => ({ ...prev, doctors: false }));
-            });
-    }, []);
+    axios.get(API.doctors)
+        .then(res => {
+            setDoctors(
+                Array.isArray(res.data?.doctors)
+                    ? res.data.doctors
+                    : []
+            );
+            setLoading(prev => ({ ...prev, doctors: false }));
+        })
+        .catch(err => {
+            console.error("Doctors error:", err);
+            setError(prev => ({
+                ...prev,
+                doctors: 'Doctor information currently unavailable'
+            }));
+            setLoading(prev => ({ ...prev, doctors: false }));
+        });
+}, []);
 
     const renderServiceSkeletons = () =>
         Array(6).fill(0).map((_, i) => (

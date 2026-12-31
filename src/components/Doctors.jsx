@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import API from "../config/api";
 
 const css = `
 .dsd {
@@ -300,232 +301,273 @@ const css = `
 `;
 
 export default function Doctors() {
-  const [doctors, setDoctors] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [activeDoctor, setActiveDoctor] = useState(null);
+const [doctors, setDoctors] = useState([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
+const [activeDoctor, setActiveDoctor] = useState(null);
 
-  const scrollRef = useRef(null);
-  const isDragging = useRef(false);
-  const isHovering = useRef(false);
-  const startX = useRef(0);
-  const scrollLeft = useRef(0);
-  const dragMoved = useRef(false);
+const scrollRef = useRef(null);
+const isDragging = useRef(false);
+const isHovering = useRef(false);
+const startX = useRef(0);
+const scrollLeft = useRef(0);
+const dragMoved = useRef(false);
 
-  // Fetch doctors
-  useEffect(() => {
-    const fetchDoctors = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch("http://127.0.0.1:3001/doctors");
+// Fetch doctors from deployed Rails API
+useEffect(() => {
+const fetchDoctors = async () => {
+try {
+setLoading(true);
 
-        if (!response.ok) {
-          throw new Error(`HTTP Error: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        // Handle different API response formats
-        const doctorsData = Array.isArray(data)
-          ? data
-          : data.doctors || data.data || [];
-
-        setDoctors(doctorsData);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching doctors:", err);
-        setError("Failed to load doctors. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDoctors();
-  }, []);
-
-  // Auto-scroll loop (pauses on hover or drag)
-  useEffect(() => {
-    if (doctors.length > 1) {
-      const interval = setInterval(() => {
-        const el = scrollRef.current;
-        if (!el || isDragging.current || isHovering.current) return;
-        const maxScroll = el.scrollWidth - el.clientWidth;
-        if (el.scrollLeft >= maxScroll - 4) {
-          el.scrollTo({ left: 0, behavior: "smooth" });
-        } else {
-          el.scrollBy({ left: 300, behavior: "smooth" });
-        }
-      }, 5000);
-      return () => clearInterval(interval);
+    const response = await fetch(API.doctors);
+    if (!response.ok) {
+      throw new Error(`HTTP Error: ${response.status}`);
     }
-  }, [doctors]);
+    const data = await response.json();
+    const doctorsData = Array.isArray(data)
+      ? data
+      : data.doctors || data.data || [];
+    setDoctors(doctorsData);
+    setError(null);
+  } catch (err) {
+    console.error("Error fetching doctors:", err);
+    setError("Failed to load doctors. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+fetchDoctors();
 
-  // Mouse drag scroll
-  const handleMouseDown = (e) => {
-    const el = scrollRef.current;
-    isDragging.current = true;
-    dragMoved.current = false;
-    startX.current = e.pageX - el.offsetLeft;
-    scrollLeft.current = el.scrollLeft;
-    el.classList.add("is-dragging");
-  };
+}, []);
 
-  const stopDrag = () => {
-    isDragging.current = false;
-    if (scrollRef.current) scrollRef.current.classList.remove("is-dragging");
-  };
+// Auto-scroll loop (pauses on hover or drag)
+useEffect(() => {
+if (doctors.length > 1) {
+const interval = setInterval(() => {
+const el = scrollRef.current;
 
-  const handleMouseMove = (e) => {
-    if (!isDragging.current) return;
-    e.preventDefault();
-    const el = scrollRef.current;
-    const x = e.pageX - el.offsetLeft;
-    const walk = (x - startX.current) * 1.5;
-    if (Math.abs(walk) > 5) dragMoved.current = true;
-    el.scrollLeft = scrollLeft.current - walk;
-  };
+    if (!el || isDragging.current || isHovering.current) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (el.scrollLeft >= maxScroll - 4) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      el.scrollBy({ left: 300, behavior: "smooth" });
+    }
+  }, 5000);
+  return () => clearInterval(interval);
+}
 
-  const scrollByCard = (dir) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * 320, behavior: "smooth" });
-  };
+}, [doctors]);
 
-  const toggleDoctor = (index) => {
-    if (dragMoved.current) return; // ignore clicks that were really drags
-    setActiveDoctor(activeDoctor === index ? null : index);
-  };
+// Mouse drag scroll
+const handleMouseDown = (e) => {
+if (e.button !== 0) return;
 
-  const active = activeDoctor !== null ? doctors[activeDoctor] : null;
+const el = scrollRef.current;
+if (!el) return;
+isDragging.current = true;
+dragMoved.current = false;
+startX.current = e.pageX - el.offsetLeft;
+scrollLeft.current = el.scrollLeft;
+el.classList.add("is-dragging");
 
-  return (
-    <section className="dsd" id="doctors">
-      <style>{css}</style>
-      <div className="dsd__glow"></div>
+};
 
-      <div className="dsd__container">
-        <div className="dsd__head">
-          <div>
-            
-            <h2 className="dsd__title">Meet our medical staff</h2>
-          </div>
+const stopDrag = () => {
+isDragging.current = false;
 
-          {doctors.length > 1 && (
-            <div className="dsd__nav">
-              <button
-                className="dsd__arrow"
-                onClick={() => scrollByCard(-1)}
-                aria-label="Previous doctors"
-              >
-                ←
-              </button>
-              <button
-                className="dsd__arrow"
-                onClick={() => scrollByCard(1)}
-                aria-label="Next doctors"
-              >
-                →
-              </button>
-            </div>
-          )}
-        </div>
+if (scrollRef.current) {
+  scrollRef.current.classList.remove("is-dragging");
+}
 
-        {loading && (
-          <div className="dsd__state">
-            <div className="dsd__spinner"></div>
-            Loading doctors...
-          </div>
-        )}
+};
 
-        {!loading && error && (
-          <div className="dsd__state dsd__error">{error}</div>
-        )}
+const handleMouseMove = (e) => {
+if (!isDragging.current) return;
 
-        {!loading && !error && doctors.length === 0 && (
-          <div className="dsd__state">No doctors available at the moment.</div>
-        )}
+e.preventDefault();
+const el = scrollRef.current;
+if (!el) return;
+const x = e.pageX - el.offsetLeft;
+const walk = (x - startX.current) * 1.5;
+if (Math.abs(walk) > 5) {
+  dragMoved.current = true;
+}
+el.scrollLeft = scrollLeft.current - walk;
 
-        {!loading && !error && doctors.length > 0 && (
-          <>
-            <div
-              ref={scrollRef}
-              className="dsd__scroller"
-              onMouseDown={handleMouseDown}
-              onMouseUp={stopDrag}
-              onMouseEnter={() => (isHovering.current = true)}
-              onMouseLeave={() => {
-                stopDrag();
-                isHovering.current = false;
-              }}
-              onMouseMove={handleMouseMove}
-            >
-              {doctors.map((doctor, index) => (
-                <div
-                  key={index}
-                  role="button"
-                  tabIndex={0}
-                  className={`dsd__card ${activeDoctor === index ? "is-active" : ""}`}
-                  onClick={() => toggleDoctor(index)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setActiveDoctor(activeDoctor === index ? null : index);
-                    }
-                  }}
-                >
-                  <img
-                    className="dsd__photo"
-                    src={doctor.image_url || "/images/default_doctor.jpg"}
-                    alt={doctor.name}
-                    draggable="false"
-                  />
-                  <div className="dsd__shade"></div>
+};
 
-                  <div className="dsd__info">
-                    {doctor.specialty && (
-                      <span className="dsd__tag">{doctor.specialty}</span>
-                    )}
-                    <h3 className="dsd__name">{doctor.name}</h3>
-                    <span className="dsd__cta">
-                      {activeDoctor === index ? "Hide profile" : "View profile"} →
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+const scrollByCard = (dir) => {
+const el = scrollRef.current;
+if (!el) return;
 
-            {active && (
-              <div className="dsd__detail" key={activeDoctor}>
-                <button
-                  className="dsd__close"
-                  onClick={() => setActiveDoctor(null)}
-                  aria-label="Close profile"
-                >
-                  ✕
-                </button>
+el.scrollBy({
+  left: dir * 320,
+  behavior: "smooth",
+});
 
-                <div className="dsd__detail-photo">
-                  <img
-                    src={active.image_url || "/images/default_doctor.jpg"}
-                    alt={active.name}
-                  />
-                </div>
+};
 
-                <div>
-                  {active.specialty && (
-                    <span className="dsd__detail-tag">{active.specialty}</span>
-                  )}
-                  <h3>{active.name}</h3>
-                  <p>
-                    {active.description ||
-                      "No description available for this doctor."}
-                  </p>
-                </div>
-              </div>
-            )}
-          </>
-        )}
+// Toggle doctor profile
+const toggleDoctor = (index) => {
+if (dragMoved.current) {
+dragMoved.current = false;
+return;
+}
+
+setActiveDoctor((prev) => prev === index ? null : index);
+
+};
+
+const active = activeDoctor !== null
+? doctors[activeDoctor]
+: null;
+
+return (
+{css}
+
+  <div className="dsd__glow"></div>
+  <div className="dsd__container">
+    <div className="dsd__head">
+      <div>
+        <h2 className="dsd__title">
+          Meet our medical staff
+        </h2>
       </div>
-    </section>
-  );
+      {doctors.length > 1 && (
+        <div className="dsd__nav">
+          <button
+            className="dsd__arrow"
+            onClick={() => scrollByCard(-1)}
+            aria-label="Previous doctors"
+          >
+            ←
+          </button>
+          <button
+            className="dsd__arrow"
+            onClick={() => scrollByCard(1)}
+            aria-label="Next doctors"
+          >
+            →
+          </button>
+        </div>
+      )}
+    </div>
+    {loading && (
+      <div className="dsd__state">
+        <div className="dsd__spinner"></div>
+        Loading doctors...
+      </div>
+    )}
+    {!loading && error && (
+      <div className="dsd__state dsd__error">
+        {error}
+      </div>
+    )}
+    {!loading && !error && doctors.length === 0 && (
+      <div className="dsd__state">
+        No doctors available at the moment.
+      </div>
+    )}
+    {!loading && !error && doctors.length > 0 && (
+      <>
+        <div
+          ref={scrollRef}
+          className="dsd__scroller"
+          onMouseDown={handleMouseDown}
+          onMouseUp={stopDrag}
+          onMouseEnter={() => {
+            isHovering.current = true;
+          }}
+          onMouseLeave={() => {
+            stopDrag();
+            isHovering.current = false;
+          }}
+          onMouseMove={handleMouseMove}
+        >
+          {doctors.map((doctor, index) => (
+            <div
+              key={doctor.id || index}
+              role="button"
+              tabIndex={0}
+              className={`dsd__card ${
+                activeDoctor === index ? "is-active" : ""
+              }`}
+              onClick={() => toggleDoctor(index)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setActiveDoctor((prev) =>
+                    prev === index ? null : index
+                  );
+                }
+              }}
+            >
+              <img
+                className="dsd__photo"
+                src={doctor.image_url || "/images/default_doctor.jpg"}
+                alt={doctor.name}
+                draggable="false"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/images/default_doctor.jpg";
+                }}
+              />
+              <div className="dsd__shade"></div>
+              <div className="dsd__info">
+                {doctor.specialty && (
+                  <span className="dsd__tag">
+                    {doctor.specialty}
+                  </span>
+                )}
+                <h3 className="dsd__name">
+                  {doctor.name}
+                </h3>
+                <span className="dsd__cta">
+                  {activeDoctor === index
+                    ? "Hide profile"
+                    : "View profile"} →
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+        {active && (
+          <div className="dsd__detail" key={active.id}>
+            <button
+              className="dsd__close"
+              onClick={() => setActiveDoctor(null)}
+              aria-label="Close profile"
+            >
+              ✕
+            </button>
+            <div className="dsd__detail-photo">
+              <img
+                src={active.image_url || "/images/default_doctor.jpg"}
+                alt={active.name}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/images/default_doctor.jpg";
+                }}
+              />
+            </div>
+            <div>
+              {active.specialty && (
+                <span className="dsd__detail-tag">
+                  {active.specialty}
+                </span>
+              )}
+              <h3>{active.name}</h3>
+              <p>
+                {active.description ||
+                  "No description available for this doctor."}
+              </p>
+            </div>
+          </div>
+        )}
+      </>
+    )}
+  </div>
+</section>
+);
 }

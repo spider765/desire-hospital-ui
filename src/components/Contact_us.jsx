@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import emailjs from "emailjs-com";
-
+import API from "../config/api";
 const css = `
 .dsc {
   font-family: "Segoe UI", sans-serif;
@@ -319,19 +319,22 @@ export default function ContactPage() {
     setStatus(null);
 
     try {
-      // 1️⃣ Save to Rails backend
-      const backendRes = await fetch(
-        "http://127.0.0.1:3001/messages",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: formData }),
-        }
-      );
+  // 1. Save to Rails backend
+  const backendRes = await fetch(API.messages, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ message: formData }),
+  });
 
-      if (!backendRes.ok) {
-        throw new Error("Failed to save message to backend");
-      }
+  if (!backendRes.ok) {
+    throw new Error("Failed to save message to backend");
+  }
+
+  const backendData = await backendRes.json();
+
+  console.log("Message saved successfully:", backendData);
 
       // 2️⃣ Send via EmailJS
       await emailjs.send(

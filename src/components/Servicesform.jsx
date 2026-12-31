@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-
+import API from "../config/api";
 function ServiceForm({ onServiceCreated }) {
     const [name, setName] = useState("");
     const [title, setTitle] = useState("");
@@ -24,10 +24,14 @@ function ServiceForm({ onServiceCreated }) {
             if (logo) formData.append("logo", logo);
             if (image) formData.append("image", image);
 
-            const res = await fetch("http://127.0.0.1:3001/services", {
-                method: "POST",
-                body: formData
-            });
+            const res = await fetch(API.services, {
+    method: "POST",
+    body: formData
+});
+
+if (!res.ok) {
+    throw new Error("Failed to upload service");
+}
 
             if (!res.ok) {
                 throw new Error("Failed to create service");

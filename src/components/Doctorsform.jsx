@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-
+import API from "../config/api";
 export default function Doctors() {
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -12,18 +12,22 @@ export default function Doctors() {
     const [image, setImage] = useState(null);
 
     // Fetch doctors
-    useEffect(() => {
-        fetch("http://127.0.0.1:3001/doctors")
-            .then((res) => res.json())
-            .then((data) => {
-                setDoctors(data.doctors || []);
-                setLoading(false);
-            })
-            .catch((err) => {
-                setError("Failed to load doctors.");
-                setLoading(false);
-            });
-    }, []);
+   useEffect(() => {
+    fetch(API.doctors)
+        .then((res) => {
+            if (!res.ok) throw new Error("Failed to fetch doctors");
+            return res.json();
+        })
+        .then((data) => {
+            setDoctors(data.doctors || []);
+            setLoading(false);
+        })
+        .catch((err) => {
+            console.error("Error fetching doctors:", err);
+            setError("Failed to load doctors.");
+            setLoading(false);
+        });
+}, []);
 
     // Handle form submit
     const handleSubmit = async (e) => {
